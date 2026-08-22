@@ -13,3 +13,10 @@ if __name__ == "__main__":
     with engine.connect() as conn:
         result = conn.execute(text("SELECT 1"))
         print("Connected:", result.fetchone())
+
+def get_db():
+    db= SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
