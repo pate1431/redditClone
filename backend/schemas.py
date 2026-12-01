@@ -1,36 +1,43 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 class PostCreate(BaseModel):
-    title: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=300)
     body: Optional[str] = None
     user_id: int
 
 class CommentCreate(BaseModel):
-    body: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    body: str = Field(min_length=1, max_length=10000)
     user_id: int
 
 class VoteCreate(BaseModel):
     user_id: int
-    value: int # +1 or -1
+    value: Literal[1, -1]
+
+class VoteResult(BaseModel):
+    status: Literal["Added", "Removed", "Flipped"]
+    vote_score: int
 
 class PostOut(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     id: int
     title: str
     body: Optional[str]
+    user_id: int
     created_at: datetime
-    comments_count: int
+    comment_count: int
     vote_score: int
 
-    class Config:
-        from_attributes = True
-
 class CommentOut(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    
     id:int
     body: str
     user_id: int
     created_at: datetime
-
-    class Config:
-        from_attributes = True
